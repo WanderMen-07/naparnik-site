@@ -427,6 +427,14 @@ h1,h2,h3{font-weight:700}
 .feat .f-k{display:block;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 .feat h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
 .feat p{font-size:13.5px;color:var(--muted);line-height:1.5}
+.f-tgl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:transparent;border:1px dashed #D8C6A8;border-radius:3px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.f-tgl:hover{border-color:var(--accent);background:rgba(180,83,10,.05)}
+.f-tgl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f-more{display:none;margin-top:12px;border-top:1px dashed var(--hairline);padding-top:10px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.8}
+.feat.open .f-more{display:block}
+.feat.open .f-tgl b::after{content:"−"}
+.f-tgl b::after{content:"+"}
+.f-more span{color:rgba(180,83,10,.55);margin-right:6px}
 @media (max-width:960px){#features .feat-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:620px){#features .feat-grid{grid-template-columns:1fr}}
 
@@ -525,18 +533,18 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
         <p>Живые сценарии с реальных установок. Нет своей задачи в списке? Опиши её в заявке — если автоматизируется, сделаю.</p>
       </div>
       <div class="feat-grid">
-        <div class="feat"><span class="f-k">дом</span><h3>Умный дом</h3><p>Свет, розетки и датчики Yeelight / Tuya / Xiaomi — по расписанию, текстом или голосом.</p></div>
-        <div class="feat"><span class="f-k">дом</span><h3>Быт и счётчики</h3><p>Напомнит списать воду, поменять фильтр, проветрить перед сном — по твоим правилам.</p></div>
-        <div class="feat"><span class="f-k">работа</span><h3>Вакансии и заказы</h3><p>Следит за hh.ru и биржами фриланса по твоим фильтрам, присылает только подходящие.</p></div>
-        <div class="feat"><span class="f-k">работа</span><h3>Цены и товары</h3><p>Наблюдает за ценами в магазинах: о скидке узнаешь первым, без ручной проверки.</p></div>
-        <div class="feat"><span class="f-k">порядок</span><h3>Файлы и документы</h3><p>Разложит по папкам, переименует пачкой, найдёт «тот договор за март» одним сообщением.</p></div>
-        <div class="feat"><span class="f-k">порядок</span><h3>Резервные копии</h3><p>Ночной бэкап важных папок по расписанию — данные остаются на твоём железе.</p></div>
-        <div class="feat"><span class="f-k">рутина</span><h3>Напоминания и списки</h3><p>Покупки, задачи, дни рождения, счётчики — к нужному часу и без «ой, забыл».</p></div>
-        <div class="feat"><span class="f-k">рутина</span><h3>Утренний брифинг</h3><p>Одно сообщение под кофе: дела на день, погода, что подешевело, что горит.</p></div>
-        <div class="feat"><span class="f-k">медиа</span><h3>Кино и сериалы</h3><p>Скачивает, раскладывает и показывает фильмы на ТВ, следит за новыми сериями.</p></div>
-        <div class="feat"><span class="f-k">связь</span><h3>Почта и голосовые</h3><p>Разберёт входящие, подготовит черновики ответов, расшифрует голосовые в текст.</p></div>
-        <div class="feat"><span class="f-k">связь</span><h3>Наблюдение за интернетом</h3><p>Следит за страницами, объявлениями и наличием товаров, собирает данные в таблицу.</p></div>
-        <div class="feat"><span class="f-k">железо</span><h3>ПК на автопилоте</h3><p>Запускает программы по расписанию, следит за дисками и обновлениями, приводит себя в порядок.</p></div>
+        <div class="feat"><span class="f-k">дом</span><h3>Умный дом</h3><p>Свет, розетки и датчики Yeelight / Tuya / Xiaomi — по расписанию, текстом или голосом.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>свет на кухне — выключить в 23:00</div><div><span>$</span>тёплый пол — включить за час до подъёма</div><div><span>$</span>если темно и движение — свет в коридоре</div><div><span>$</span>кондиционер — 23°, когда я дома</div></div></div>
+        <div class="feat"><span class="f-k">дом</span><h3>Быт и счётчики</h3><p>Напомнит списать воду, поменять фильтр, проветрить перед сном — по твоим правилам.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>вода — напомнить списать 20-го</div><div><span>$</span>фильтр — напомнить через 3 месяца</div><div><span>$</span>22:30 — проветрить перед сном</div><div><span>$</span>робот-пылесос — запустить, пока никого нет</div></div></div>
+        <div class="feat"><span class="f-k">работа</span><h3>Вакансии и заказы</h3><p>Следит за hh.ru и биржами фриланса по твоим фильтрам, присылает только подходящие.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>hh.ru — python, удалённо, от 150 000</div><div><span>$</span>kwork — новые заказы по парсингу</div><div><span>$</span>сводка новых за день — в 9:00 в телеграм</div></div></div>
+        <div class="feat"><span class="f-k">работа</span><h3>Цены и товары</h3><p>Наблюдает за ценами в магазинах: о скидке узнаешь первым, без ручной проверки.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>кофе 1 кг — следить в озон и WB</div><div><span>$</span>дрель — сообщить, если ниже 5 000</div><div><span>$</span>билеты — следить за ценой до 15-го</div></div></div>
+        <div class="feat"><span class="f-k">порядок</span><h3>Файлы и документы</h3><p>Разложит по папкам, переименует пачкой, найдёт «тот договор за март» одним сообщением.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>сканы — разложить по годам и типам</div><div><span>$</span>отчёты 2026_*.xlsx — переименовать в даты</div><div><span>$</span>найди договор с Ивановым за март</div></div></div>
+        <div class="feat"><span class="f-k">порядок</span><h3>Резервные копии</h3><p>Ночной бэкап важных папок по расписанию — данные остаются на твоём железе.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>документы и фото — бэкап в 3:00</div><div><span>$</span>перед бэкапом — проверить место на диске</div><div><span>$</span>старые копии — держать 30 дней</div></div></div>
+        <div class="feat"><span class="f-k">рутина</span><h3>Напоминания и списки</h3><p>Покупки, задачи, дни рождения, счётчики — к нужному часу и без «ой, забыл».</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>молоко, хлеб — в список покупок</div><div><span>$</span>день рождения мамы — напомнить за неделю</div><div><span>$</span>счётчики — 15-го числа, каждый месяц</div></div></div>
+        <div class="feat"><span class="f-k">рутина</span><h3>Утренний брифинг</h3><p>Одно сообщение под кофе: дела на день, погода, что подешевело, что горит.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>в 8:30 — дела на день, погода, письма</div><div><span>$</span>что подешевело из отслеживаемого</div><div><span>$</span>новые вакансии за ночь</div></div></div>
+        <div class="feat"><span class="f-k">медиа</span><h3>Кино и сериалы</h3><p>Скачивает, раскладывает и показывает фильмы на ТВ, следит за новыми сериями.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>новая серия — скачать и на ТВ</div><div><span>$</span>документалки про космос — следить</div><div><span>$</span>диск почти полон — почистить старое</div></div></div>
+        <div class="feat"><span class="f-k">связь</span><h3>Почта и голосовые</h3><p>Разберёт входящие, подготовит черновики ответов, расшифрует голосовые в текст.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>новые письма — краткое резюме</div><div><span>$</span>от банка — сразу уведомить</div><div><span>$</span>голосовое из телеграм — расшифровать</div></div></div>
+        <div class="feat"><span class="f-k">связь</span><h3>Наблюдение за интернетом</h3><p>Следит за страницами, объявлениями и наличием товаров, собирает данные в таблицу.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>объявление — проверять раз в 2 часа</div><div><span>$</span>сообщить, когда товар появится</div><div><span>$</span>цены — в таблицу раз в день</div></div></div>
+        <div class="feat"><span class="f-k">железо</span><h3>ПК на автопилоте</h3><p>Запускает программы по расписанию, следит за дисками и обновлениями, приводит себя в порядок.</p><button class="f-tgl" aria-expanded="false"><b></b>примеры</button><div class="f-more"><div><span>$</span>утром — включить ПК и открыть программы</div><div><span>$</span>диск C: — предупредить, если меньше 10 ГБ</div><div><span>$</span>обновления — проверить ночью</div></div></div>
       </div>
     </div>
   </section>
@@ -851,6 +859,15 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
   d.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideMenu(); });
 
   /* фон: живая строка терминала — печать команд в .bgline (reduce: статичная строка) */
+
+  /* примеры в «Возможностях»: раскрыть/свернуть */
+  [].slice.call(d.querySelectorAll('.f-tgl')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.closest('.feat');
+      var open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
 
   /* демо-агент: терминальное окно, отвечает офлайн по правилам */
   var abtn = d.getElementById('agbtn'), apanel = d.getElementById('agpanel'), aclose = d.getElementById('agclose'), aform = d.getElementById('agform'), ainput = d.getElementById('aginput'), aglog = d.getElementById('aglog');
