@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявка — Напарник</title>
+<meta name="description" content="Оставьте заявку на установку личного ИИ-агента на ваш компьютер. Умный дом, работа, напоминания — под ключ за один вечер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1E8;
+  --ink:#26221A;
+  --muted:#6B6355;
+  --hairline:#E0D8C6;
+  --accent:#B4530A;
+  --accent-dark:#93450A;
+  --ok:#3E7B27;
+  --radius:8px;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  background:var(--paper);
+  background-image:linear-gradient(rgba(180,83,10,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(180,83,10,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+
+.topbar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(245,241,232,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--hairline);
+}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;text-decoration:none}
+.brand b{color:var(--accent);font-weight:800}
+.back{
+  font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.back:hover{color:var(--ink)}
+
+main{padding:48px 0 72px}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  margin-bottom:14px;
+}
+h1{
+  font-size:clamp(28px,4.4vw,40px);
+  font-weight:800;line-height:1.12;letter-spacing:-.03em;
+  margin-bottom:12px;
+}
+.sub{color:var(--muted);max-width:56ch;margin-bottom:36px}
+
+form{max-width:640px}
+.field{margin-bottom:28px}
+label.lab{
+  display:block;font-weight:700;font-size:15.5px;margin-bottom:10px;letter-spacing:-.01em;
+}
+label.lab .req{color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin-top:7px}
+
+input[type=text],textarea{
+  width:100%;padding:13px 16px;
+  font:inherit;font-size:15.5px;
+  background:#FBF8F1;color:var(--ink);
+  border:1.5px solid var(--hairline);border-radius:8px;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+input[type=text]:focus,textarea:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(180,83,10,.18);
+}
+input.invalid,textarea.invalid{border-color:#E05B4D}
+textarea{min-height:96px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#9A9078}
+
+/* pills */
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill span{
+  display:inline-block;cursor:pointer;user-select:none;
+  padding:10px 18px;border-radius:3px;
+  border:1.5px solid var(--hairline);background:#FBF8F1;
+  font-size:14.5px;font-weight:600;color:var(--ink);
+  transition:all .12s ease;
+}
+.pill span:hover{border-color:#B9AE95}
+.pill input:checked + span{
+  background:var(--accent);border-color:var(--accent);color:#FDF9F0;
+}
+.pill input:focus-visible + span{box-shadow:0 0 0 3px rgba(180,83,10,.22)}
+
+/* radio cards */
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card{position:relative}
+.card input{position:absolute;opacity:0;pointer-events:none}
+.card span{
+  display:flex;align-items:baseline;gap:12px;cursor:pointer;
+  padding:15px 18px;border:1.5px solid var(--hairline);border-radius:8px;
+  background:#FBF8F1;transition:all .12s ease;
+}
+.card span:hover{border-color:#B9AE95}
+.card input:checked + span{
+  border-color:var(--accent);background:#F6EAD6;
+}
+.card input:focus-visible + span{box-shadow:0 0 0 3px rgba(180,83,10,.22)}
+.card .t{font-weight:700;font-size:15px;flex-shrink:0}
+.card .d{font-size:13.5px;color:var(--muted)}
+
+/* submit row */
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:36px}
+.btn{
+  display:inline-block;font-weight:800;font-size:15px;
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:14px 30px;border-radius:3px;border:none;cursor:pointer;
+  background:var(--accent);color:#FDF9F0;font-family:inherit;
+  transition:filter .15s ease;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default}
+.alt{
+  font-size:13.5px;color:var(--muted);
+}
+.alt button{
+  background:none;border:none;padding:0;cursor:pointer;
+  font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+}
+.alt button:hover{color:var(--accent)}
+
+/* privacy note */
+.note{
+  margin-top:40px;padding:18px 20px;
+  border:1px dashed #B9AE95;border-radius:8px;
+  font-size:13.5px;color:var(--muted);max-width:640px;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.note svg{flex-shrink:0;margin-top:2px}
+
+/* success banner */
+#done{
+  display:none;
+  margin-top:28px;padding:18px 20px;border-radius:8px;
+  background:#EAF2E3;border:1px solid #C4D6B4;color:var(--ok);
+  font-weight:600;font-size:15px;
+}
+#done.show{display:block}
+#done a{color:var(--accent)}
+
+footer{padding:28px 0 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--hairline)}
+footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:560px){
+  .actions .btn{width:100%;text-align:center}
+}
+
+/* ---------- анимированный фон: тихий поток лога агента ---------- */
+.bglog{
+  position:fixed;top:0;bottom:0;right:0;width:340px;z-index:-1;
+  overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+}
+.bglog .col{will-change:transform;animation:bgscroll 110s linear infinite}
+.bglog span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.02em;white-space:nowrap;color:rgba(38,34,26,.10);margin:0 4vw 34px 0}
+.bglog span b{color:rgba(180,83,10,.16);font-weight:500}
+@keyframes bgscroll{to{transform:translateY(-50%)}}
+@media (max-width:700px){.bglog{width:220px}}
+@media (prefers-reduced-motion:reduce){.bglog{display:none}.sec-kicker::after{animation:none}.hero::after{animation:none}}
+
+/* ---------- демо-агент (терминальное окно) ---------- */
+.agbtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#FCFAF4;color:var(--ink);border:1.5px solid var(--accent);border-radius:3px;padding:11px 16px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(96,74,38,.4)}
+.agbtn:hover{background:var(--accent);color:#FCFAF4}
+.agbtn .cur{color:var(--accent);animation:blink 1.1s steps(1) infinite}
+.agbtn:hover .cur{color:#FCFAF4}
+.agpanel{position:fixed;right:18px;bottom:74px;z-index:46;width:min(380px,calc(100vw - 24px));height:min(540px,72vh);display:flex;flex-direction:column;background:#FCFAF4;border:1.5px solid var(--hairline);border-radius:8px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(96,74,38,.45);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+.agent-open .agpanel{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease}
+.aghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#EDE7D9;border-bottom:1px solid var(--hairline)}
+.aghead .t{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.aghead .t b{color:var(--accent)}
+.agclose{background:none;border:none;cursor:pointer;font-family:var(--mono);font-size:14px;color:var(--muted);padding:2px 6px}
+.agclose:hover{color:var(--ink)}
+.aglog{flex:1;overflow-y:auto;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+.agmsg{margin-bottom:10px;white-space:pre-line;color:var(--ink)}
+.agmsg.u{color:var(--muted)}
+.agmsg.u::before{content:"ты > "}
+.agmsg.a::before{content:"напарник > ";color:var(--accent)}
+.agmsg.typing{color:var(--muted);font-style:italic}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.agchip{font-family:var(--mono);font-size:11px;padding:6px 10px;border:1px solid var(--hairline);background:#EDE7D9;color:var(--ink);border-radius:3px;cursor:pointer}
+.agchip:hover{border-color:var(--accent);color:var(--accent)}
+.agform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--hairline);background:#EDE7D9}
+.agform input{flex:1;min-width:0;font-family:var(--mono);font-size:13px;padding:9px 10px;border:1px solid var(--hairline);background:#FCFAF4;color:var(--ink);border-radius:3px;outline:none}
+.agform input:focus{border-color:var(--accent)}
+.agform button{font-family:var(--mono);font-size:12px;font-weight:700;padding:9px 12px;background:var(--accent);color:#FCFAF4;border:none;border-radius:3px;cursor:pointer}
+.agform button:hover{background:var(--accent-dark)}
+@media (max-width:700px){.agpanel{right:12px;left:12px;width:auto;bottom:70px;height:min(64vh,520px)}.agbtn{right:12px;bottom:14px}}
+@media (prefers-reduced-motion:reduce){.agpanel{transition:none}.agbtn .cur{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-in">
+    <a class="brand" href="index.html">Напарник<b>_</b></a>
+    <a class="back" href="index.html">← На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="eyebrow">Заявка</div>
+    <h1>Расскажите, что должен делать ваш агент</h1>
+    <p class="sub">Две минуты — и я пойму, с чего начинать. Отвечаю лично — в Telegram или на почту, обычно в течение часа.</p>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label class="lab" for="name">Как вас зовут <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="Например: Сергей" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label class="lab" for="contact">Telegram, телефон или почта <span class="req">*</span></label>
+        <input type="text" id="contact" name="contact" placeholder="@username, +7… или почта" autocomplete="tel">
+        <div class="hint">Напиши, откуда удобнее ответить: мессенджер, звонок или письмо.</div>
+      </div>
+
+      <div class="field">
+        <label class="lab">Что хочет агент</label>
+        <div class="pills" id="interests">
+          <label class="pill"><input type="checkbox" name="interest" value="Умный дом (Yeelight/Tuya/Xiaomi)"><span>Умный дом</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Поиск вакансий и заказов"><span>Вакансии и заказы</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Мониторинг цен"><span>Цены и товары</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Файлы и документы"><span>Файлы и документы</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Напоминания и списки"><span>Напоминания и списки</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Кино и медиа на ТВ"><span>Кино и медиа</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Почта и голосовые"><span>Почта и голосовые</span></label>
+          <label class="pill"><input type="checkbox" name="interest" value="Другое (опишу в комментарии)"><span>Другое</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lab">На чём работать</label>
+        <div class="cards" id="equip">
+          <label class="card"><input type="radio" name="equip" value="Установить на мой компьютер" data-plan="start"><span><span class="t">Мой компьютер</span><span class="d">Установлю агента на ваш Windows-ПК или ноутбук — 5 000 ₽</span></span></label>
+          <label class="card"><input type="radio" name="equip" value="Нужен мини-ПК (работа 24/7)" data-plan="mini"><span><span class="t">Мини-ПК</span><span class="d">Тихая машинка под агента, работает круглосуточно — от 38 000 ₽</span></span></label>
+          <label class="card"><input type="radio" name="equip" value="Мини-ПК + умный дом" data-plan="home"><span><span class="t">Мини-ПК + умный дом</span><span class="d">Агент + лампы, розетки и датчики под ваш распорядок — от 55 000 ₽</span></span></label>
+          <label class="card"><input type="radio" name="equip" value="Не знаю — нужна консультация" data-plan=""><span><span class="t">Не знаю</span><span class="d">Посоветую вариант под ваши задачи — без навязывания</span></span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lab" for="comment">Комментарий</label>
+        <textarea id="comment" name="comment" placeholder="Например: есть лампа Yeelight и колонка Xiaomi, хочется выключать свет голосом с телефона"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="send">Отправить заявку</button>
+        <span class="alt">Текст заявки скопируется — выбери, куда отправить: в Telegram или на почту.</span>
+      </div>
+
+      <div id="done">Заявка сформирована — выбери, куда отправить: <a id="tglink" href="#" target="_blank" rel="noopener" style="color:inherit">в Telegram</a> или <a id="maillink" href="#" style="color:inherit">на почту</a>. Текст уже скопирован в буфер.</div>
+
+      <div class="note">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#B4530A" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/></svg>
+        <span>Ничего не отправляется на сервер — анкета живёт на этой странице. Заявка никуда не уходит сама: откроется выбранный способ связи с готовым текстом — отправлять или нет, решаешь ты.</span>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© 2026 Напарник · Установка и настройка персональных ИИ-агентов</span>
+    <span><a href="index.html">Главная</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var TG = "DziritDoUrdenn";
+
+  // предвыбор тарифа из ссылки (?plan=)
+  var plan = new URLSearchParams(location.search).get("plan") || "";
+  if (plan) {
+    var r = document.querySelector('input[name="equip"][data-plan="' + plan + '"]');
+    if (r) r.checked = true;
+  }
+
+  function mark(el, bad){ el.classList.toggle("invalid", !!bad); }
+
+  document.getElementById("send").addEventListener("click", function(ev){
+    ev.preventDefault();
+    var name = document.getElementById("name");
+    var contact = document.getElementById("contact");
+    var comment = document.getElementById("comment");
+    var bad = false;
+
+    if (!name.value.trim()){ mark(name, true); bad = true; } else mark(name, false);
+    if (!contact.value.trim()){ mark(contact, true); bad = true; } else mark(contact, false);
+    if (bad){ (name.classList.contains("invalid") ? name : contact).focus(); return; }
+
+    var interests = [].slice.call(document.querySelectorAll('input[name="interest"]:checked'))
+      .map(function(i){ return i.value; });
+    var equip = document.querySelector('input[name="equip"]:checked');
+    var lines = [
+      "Заявка с сайта «Напарник»",
+      "",
+      "Имя: " + name.value.trim(),
+      "Контакт: " + contact.value.trim()
+    ];
+    if (interests.length) lines.push("Интересует: " + interests.join(", "));
+    if (equip) lines.push("Оборудование: " + equip.value);
+    if (comment.value.trim()) lines.push("Комментарий: " + comment.value.trim());
+    var text = lines.join("\n");
+
+    // скопировать текст как надёжный резервный путь
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function(){});
+    }
+
+    // два канала отправки без привязки к одному мессенджеру
+    var tgUrl = "https://t.me/" + TG + "?text=" + encodeURIComponent(text);
+    var mailUrl = "mailto:sirwander07@gmail.com?subject=" + encodeURIComponent("Заявка с сайта «Напарник»") + "&body=" + encodeURIComponent(text);
+    document.getElementById("tglink").href = tgUrl;
+    document.getElementById("maillink").href = mailUrl;
+
+    document.getElementById("done").classList.add("show");
+    document.getElementById("send").disabled = true;
+    document.getElementById("send").textContent = "Заявка сформирована ✓";
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var d = document;
+  var bg = d.createElement('div'); bg.className = 'bglog'; bg.setAttribute('aria-hidden', 'true');
+  var lines = ['> ping дом.локал — 0.8 мс','> systemctl status напарник — активен','✓ свет на кухне: включён','> ls ~/напоминания — 2 на сегодня','✓ вакансии: 3 новых подходящих','> дрель: нашёл на 12% дешевле','✓ ночной бэкап: скопирован','> uptime 24/7 — сон не нужен','✓ фильтр воды: хватит на 3 недели','> заказы: проверил новые лоты','✓ напоминание: 18:00 — звонок','> отчёт за неделю: готов'];
+  var half = '<div class="half">' + lines.map(function(l){ return '<span>' + (l.charAt(0) === '✓' ? '<b>✓</b> ' + l.slice(2) : l) + '</span>'; }).join('') + '</div>';
+  bg.innerHTML = '<div class="col">' + half + half + '</div>';
+  d.body.appendChild(bg);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var d = document, root = d.documentElement, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var abtn = d.createElement('button'); abtn.className = 'agbtn'; abtn.setAttribute('aria-expanded', 'false');
+  abtn.innerHTML = '<span class="cur">▌</span>Спросить агента';
+  var apanel = d.createElement('div'); apanel.className = 'agpanel'; apanel.setAttribute('role', 'dialog'); apanel.setAttribute('aria-label', 'Демо-агент Напарника');
+  apanel.innerHTML = '<div class="aghead"><span class="t"><b>напарник</b> демо-агент</span><button class="agclose" aria-label="Закрыть">✕</button></div><div class="aglog"></div><form class="agform"><input type="text" placeholder="спроси что-нибудь…" autocomplete="off"><button type="submit">&gt;_</button></form>';
+  d.body.appendChild(abtn); d.body.appendChild(apanel);
+  var aclose = apanel.querySelector('.agclose'), aform = apanel.querySelector('.agform'), ainput = apanel.querySelector('input'), aglog = apanel.querySelector('.aglog');
+  var AG_I = [{"k": ["привет", "здравств", "хай", "hello", "hi", "добр"], "a": "Привет! Я демо-агент — знаю всё про Напарника.\nСпрашивай: возможности, цены, сроки, железо, безопасность."}, {"k": ["цена", "стоит", "сколько", "тариф", "прайс", "расцен", "дорого", "деньг", "руб"], "a": "Старт (агент на твоём ПК) — 5 000 ₽.\nМини-ПК «под ключ» — от 38 000 ₽.\nУмный дом — от 55 000 ₽.\nПоддержка — 1 000 ₽/мес, первый месяц бесплатно.\nЦены черновые — зафиксируем при заявке."}, {"k": ["быстр", "срок", "когда", "долго", "время"], "a": "От заявки до работающего агента — один вечер.\nЗаявка — 15 минут, установка и настройка — 1–2 часа."}, {"k": ["желез", "комп", "ноут", "потянет", "требован", "системн", "мак", "windows", "виндоус", "linux"], "a": "Хватит любого ПК или ноутбука на Windows 10/11 с 8+ ГБ памяти.\nДля локального ИИ-мозга хочется помощнее — подберём под твою машину. Mac и Linux — обсудим в личке."}, {"k": ["безопас", "приват", "парол", "данн", "утеч", "конфиденц"], "a": "Всё работает на твоём компьютере — в облако не уходит.\nПароли и данные остаются у тебя."}, {"k": ["умеет", "может", "функци", "возможност", "задач", "зачем"], "a": "Умеет: умный дом, вакансии и заказы, цены и товары, напоминания и списки, файлы и бэкапы, кино и сериалы на ТВ, почта и голосовые, утренний брифинг.\nЧего нет в списке — опиши своими словами в заявке."}, {"k": ["гаранти", "слома", "не так", "почин", "поддерж", "ремонт", "отвал"], "a": "Гарантия 30 дней — если что-то отвалится, чиню бесплатно.\nДальше поддержка 1 000 ₽/мес (первый месяц бесплатно)."}, {"k": ["связ", "контакт", "телеграм", "telegram", "написат", "позвон", "тг", "мессендж", "ватсап", "whatsapp", "вконтакте", "почт", "письм", "gmail", "mail"], "a": "Telegram: t.me/DziritDoUrdenn\nПочта: sirwander07@gmail.com\nИли оставь заявку на этой странице — отвечу в течение часа."}, {"k": ["оплат", "платить", "предоплат", "перевод", "карт"], "a": "Порядок оплаты обсуждаем при заявке — сначала покажу агента в деле, потом деньги."}, {"k": ["бот", "робот", "человек", "живой", "настоящ", "интеллект", "нейро"], "a": "Я — демо на правилах, живу прямо на этой странице.\nНастоящий агент ставится на твой компьютер, и он умнее меня — он и станет твоим."}, {"k": ["спасибо", "благодар"], "a": "Всегда пожалуйста! Дальше — кнопка «Оставить заявку» внизу страницы."}];
+  var AG_FALLBACK = "Не понял вопрос — я демо и знаю только этот сайт :)\nЖми подсказку ниже. Связь: t.me/DziritDoUrdenn или sirwander07@gmail.com";
+  var AG_CHIPS = ["Сколько стоит?", "Как быстро поставишь?", "Что нужно от железа?", "Это безопасно?", "Что умеет агент?", "Как связаться?"];
+  var AG_GREET = "Привет! Я демо-агент — знаю всё про Напарника.\nСпроси что-нибудь или жми подсказки.";
+  function agAnswer(q){
+    var s = (q || '').toLowerCase(), best = null, bs = 0;
+    for (var i = 0; i < AG_I.length; i++){
+      var sc = 0;
+      for (var j = 0; j < AG_I[i].k.length; j++) if (s.indexOf(AG_I[i].k[j]) !== -1) sc++;
+      if (sc > bs){ bs = sc; best = AG_I[i].a; }
+    }
+    return bs ? best : AG_FALLBACK;
+  }
+  function agScroll(){ aglog.scrollTop = aglog.scrollHeight; }
+  function agAdd(cls, text){ var m = d.createElement('div'); m.className = 'agmsg ' + cls; m.textContent = text; aglog.appendChild(m); agScroll(); return m; }
+  var agChipsRow = d.createElement('div'); agChipsRow.className = 'chip-row';
+  AG_CHIPS.forEach(function(c){ var b = d.createElement('button'); b.type = 'button'; b.className = 'agchip'; b.textContent = c; b.addEventListener('click', function(){ ask(c); }); agChipsRow.appendChild(b); });
+  function agChipsDown(){ aglog.appendChild(agChipsRow); agScroll(); }
+  var agBusy = false, agStarted = false;
+  function ask(q){
+    if (agBusy || !q) return; agBusy = true;
+    agAdd('u', q);
+    if (reduce){ agAdd('a', agAnswer(q)); agChipsDown(); agBusy = false; return; }
+    var t = agAdd('a typing', 'печатает…');
+    setTimeout(function(){ t.textContent = agAnswer(q); t.classList.remove('typing'); agChipsDown(); agBusy = false; agScroll(); }, Math.min(1100, 350 + q.length * 12));
+  }
+  function agStart(){ if (agStarted) return; agStarted = true; agAdd('a', AG_GREET); }
+  function openAgent(){ root.classList.add('agent-open'); abtn.setAttribute('aria-expanded', 'true'); agStart(); agChipsDown(); if (window.innerWidth > 700) setTimeout(function(){ try { ainput.focus(); } catch(e){} }, 260); }
+  function closeAgent(){ root.classList.remove('agent-open'); abtn.setAttribute('aria-expanded', 'false'); }
+  abtn.addEventListener('click', function(){ root.classList.contains('agent-open') ? closeAgent() : openAgent(); });
+  aclose.addEventListener('click', closeAgent);
+  aform.addEventListener('submit', function(e){ e.preventDefault(); var v = ainput.value.trim(); ainput.value = ''; ask(v); });
+  d.addEventListener('keydown', function(e){ if (e.key === 'Escape' && root.classList.contains('agent-open')) closeAgent(); });
+
+})();
+</script>
+</body>
+</html>

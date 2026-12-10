@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Напарник — личный ИИ-агент под ключ</title>
+<meta name="description" content="Установлю персонального ИИ-агента на твой компьютер: умный дом, вакансии, цены, напоминания, файлы. Данные остаются у тебя. Под ключ за один вечер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1E8;
+  --bg2:#EDE7D9;
+  --card:#FCFAF4;
+  --ink:#26221A;
+  --muted:#6B6355;
+  --hairline:#E0D8C6;
+  --accent:#B4530A;
+  --accent-ink:#FDF9F0;
+  --dim:#948B7A;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+section[id],#packs{scroll-margin-top:96px}
+body{
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  background:var(--bg);
+  background-image:linear-gradient(rgba(180,83,10,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(180,83,10,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+/* ---------- floating pill nav ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:50;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(245,241,232,.92);
+  border-bottom:1px solid var(--hairline);
+  padding:10px 18px;
+  backdrop-filter:blur(10px);
+  
+}
+.brand{
+  font-family:var(--mono);font-weight:700;font-size:14px;letter-spacing:.08em;
+  text-transform:uppercase;text-decoration:none;white-space:nowrap;
+}
+.brand i{color:var(--accent);font-style:normal}
+.navlinks{display:flex;gap:20px;margin-left:24px;margin-right:auto}
+.navlinks a{
+  font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.navlinks a:hover{color:var(--ink)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.05em;text-transform:uppercase;
+  padding:11px 22px;border-radius:3px;
+  background:var(--accent);color:var(--accent-ink);
+  text-decoration:none;border:none;cursor:pointer;
+  transition:transform .12s ease, background .12s ease;
+}
+.btn:hover{background:#93450A}
+.btn:active{transform:scale(.98)}
+.btn.ghost{
+  background:transparent;color:var(--ink);
+  border:1.5px solid #B9AE95;
+}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.burger{display:none}
+
+/* ---------- hero ---------- */
+.hero{padding:150px 0 80px;position:relative;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(700px 420px at 82% 18%, rgba(180,83,10,.06), transparent 65%),
+    radial-gradient(500px 400px at 8% 90%, rgba(180,83,10,.04), transparent 60%);
+  pointer-events:none;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.08fr .92fr;
+  gap:48px;align-items:center;position:relative;
+}
+.h-eyebrow{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+  margin-bottom:22px;
+}
+.hero h1{
+  font-size:clamp(38px,5.6vw,64px);
+  font-weight:800;line-height:1.02;
+  letter-spacing:-.015em;text-transform:uppercase;
+  margin-bottom:24px;text-wrap:balance;
+}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{
+  font-size:17px;color:var(--muted);
+  max-width:48ch;margin-bottom:34px;
+}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{
+  margin-top:22px;font-family:var(--mono);font-size:12.5px;color:var(--dim);
+}
+.hero-note b{color:var(--muted);font-weight:600}
+
+/* agent console */
+.console{
+  background:var(--card);
+  border:1px solid var(--hairline);
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:0 40px 80px -40px rgba(96,74,38,.30);
+}
+.console-head{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 18px;border-bottom:1px solid var(--hairline);
+  background:var(--bg2);
+}
+.dot{width:9px;height:9px;border-radius:50%;background:#DDD3BE}
+.dot.live{background:var(--accent)}
+.console-title{
+  margin-left:6px;font-family:var(--mono);font-size:11.5px;color:var(--dim);
+  letter-spacing:.08em;
+}
+.console-body{
+  padding:20px 20px 16px;
+  font-family:var(--mono);font-size:13px;line-height:1.9;
+  color:var(--muted);
+  min-height:292px;
+}
+.line{opacity:0;animation:in .35s ease forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line b{color:var(--ink);font-weight:600}
+.line .ok{color:var(--accent)}
+.line .you{color:var(--ink)}
+.line .t{color:var(--dim);margin-right:10px}
+.line:nth-child(1){animation-delay:.2s}
+.line:nth-child(2){animation-delay:.5s}
+.line:nth-child(3){animation-delay:.8s}
+.line:nth-child(4){animation-delay:1.15s}
+.line:nth-child(5){animation-delay:1.5s}
+.line:nth-child(6){animation-delay:1.85s}
+.line:nth-child(7){animation-delay:2.1s}
+.cursor{
+  display:inline-block;width:8px;height:15px;background:var(--accent);
+  vertical-align:-2px;animation:blink 1.1s steps(1) infinite;
+}
+@keyframes in{to{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .line{animation:none;opacity:1}
+  .cursor{animation:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- stats ---------- */
+.stats{padding:34px 0 80px}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--hairline);
+}
+.stat{
+  padding:28px 24px 0;border-right:1px solid var(--hairline);
+}
+.stat:last-child{border-right:none}
+.stat b{
+  display:block;font-size:clamp(28px,3.6vw,42px);
+  font-weight:800;letter-spacing:-.02em;line-height:1.05;
+}
+.stat b i{font-style:normal;color:var(--accent)}
+.stat span{
+  display:block;margin-top:8px;font-size:13px;color:var(--muted);
+  letter-spacing:.02em;
+}
+
+/* ---------- sections ---------- */
+section{padding:78px 0}
+.sec-head{margin-bottom:44px}
+.sec-kicker{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+  margin-bottom:14px;
+}
+.sec-head h2{
+  font-size:clamp(28px,4.2vw,46px);
+  font-weight:800;letter-spacing:-.015em;line-height:1.05;
+  text-transform:uppercase;
+}
+.sec-head p{color:var(--muted);margin-top:14px;max-width:62ch;font-size:16px}
+
+/* numbered packages */
+.packs{display:flex;flex-direction:column;border-top:1px solid var(--hairline)}
+.pack{
+  display:grid;grid-template-columns:90px 1fr 220px 170px;
+  gap:26px;align-items:center;
+  padding:30px 8px;border-bottom:1px solid var(--hairline);
+  transition:background .15s ease;
+}
+.pack:hover{background:rgba(180,83,10,.05)}
+.pack .n{
+  font-family:var(--mono);font-size:14px;color:var(--dim);font-weight:600;
+}
+.pack .info h3{
+  font-size:clamp(19px,2.4vw,25px);font-weight:800;
+  text-transform:uppercase;letter-spacing:-.01em;margin-bottom:4px;
+}
+.pack.hot .info h3::after{
+  content:"рекомендую";
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;
+  color:var(--accent-ink);background:var(--accent);
+  border-radius:3px;padding:3px 10px;vertical-align:3px;margin-left:12px;
+  text-transform:uppercase;
+}
+.pack .info p{color:var(--muted);font-size:14.5px;max-width:56ch}
+.pack .meta{
+  font-family:var(--mono);font-size:12px;color:var(--dim);line-height:1.9;
+}
+.pack .price{
+  font-size:21px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+}
+.pack .price span{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--dim);letter-spacing:.04em;margin-top:4px;text-transform:uppercase}
+.pack .price .pick{
+  display:inline-block;margin-top:10px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent);text-decoration:none;
+}
+.pack .price .pick:hover{text-decoration:underline}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{
+  background:var(--card);border:1px solid var(--hairline);
+  border-radius:var(--radius);padding:26px 24px;
+}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;display:block;margin-bottom:14px}
+.step h3{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;margin-bottom:8px}
+.step p{font-size:14px;color:var(--muted)}
+.step .t{
+  display:inline-block;margin-top:16px;
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  border:1px solid var(--hairline);padding:4px 12px;border-radius:3px;
+}
+
+/* manifesto */
+.manifesto{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.mf{
+  border:1px solid var(--hairline);border-radius:var(--radius);
+  padding:30px 28px;background:linear-gradient(180deg,var(--bg2),var(--card));
+}
+.mf h3{
+  font-size:19px;font-weight:800;text-transform:uppercase;
+  margin-bottom:12px;letter-spacing:-.01em;
+}
+.mf h3 i{font-style:normal;color:var(--accent)}
+.mf p{font-size:14.5px;color:var(--muted)}
+
+/* faq */
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--hairline)}
+.faq summary{
+  cursor:pointer;list-style:none;
+  padding:22px 0;font-weight:800;font-size:17px;
+  text-transform:uppercase;letter-spacing:.01em;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:"+";font-family:var(--mono);font-size:22px;color:var(--accent);font-weight:400;
+  transition:transform .2s ease;flex-shrink:0;
+}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 0 24px;color:var(--muted);font-size:15px;max-width:64ch}
+
+/* quote */
+.quote{padding:10px 0 90px}
+.quote blockquote{
+  font-size:clamp(20px,3vw,30px);
+  font-weight:700;line-height:1.35;letter-spacing:-.01em;
+  max-width:34ch;text-wrap:balance;
+}
+.quote blockquote i{font-style:normal;color:var(--accent)}
+.quote cite{
+  display:block;margin-top:20px;font-style:normal;
+  font-family:var(--mono);font-size:12.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* final */
+.final{
+  background:var(--card);border:1px solid var(--hairline);
+  border-radius:24px;padding:64px 56px;position:relative;overflow:hidden;
+}
+.final::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(500px 300px at 85% 15%, rgba(180,83,10,.06), transparent 65%);
+  pointer-events:none;
+}
+.final .sec-kicker{position:relative}
+.final h2{
+  font-size:clamp(30px,4.6vw,52px);
+  font-weight:800;line-height:1.02;text-transform:uppercase;
+  letter-spacing:-.015em;max-width:22ch;margin-bottom:16px;
+}
+.final p{color:var(--muted);margin-bottom:32px;max-width:52ch;position:relative}
+.final .btn{font-size:14px;padding:15px 32px}
+.final .alt{margin-left:16px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.final .alt a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--hairline);transition:color .15s,border-color .15s}
+.final .alt a:hover{color:var(--accent);border-color:var(--accent)}
+
+footer{padding:40px 0 48px;color:var(--dim);font-size:13px}
+footer .container{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--hairline);padding-top:28px;
+}
+footer a{color:var(--muted)}
+
+/* responsive */
+@media (max-width:920px){
+  .navlinks{display:none}
+  .nav{padding-right:14px}
+  .nav .btn{padding:9px 14px;font-size:12px;white-space:nowrap}
+  .hero{padding-top:120px}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:none}
+  .stat{border-bottom:1px solid var(--hairline);padding-bottom:24px}
+  .stat:nth-child(3),.stat:nth-child(4){border-bottom:none}
+  .pack{grid-template-columns:52px 1fr;gap:8px 18px}
+  .pack .meta,.pack .price{grid-column:2}
+  .steps{grid-template-columns:1fr 1fr}
+  .manifesto{grid-template-columns:1fr}
+  .final{padding:44px 28px}
+  .burger{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--hairline);background:none;cursor:pointer}
+  .burger i{display:block;width:14px;height:1.5px;background:var(--ink);position:relative}
+  .burger i::before{content:"";position:absolute;width:14px;height:1.5px;background:var(--ink);top:-5px}
+  .burger i::after{content:"";position:absolute;width:14px;height:1.5px;background:var(--ink);top:5px}
+}
+@media (max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .stat{border-right:none}
+}
+
+/* ---------- светлая «бумага терминала»: чертёжная сетка + вотермарка ---------- */
+.hero::after{
+  content:">_";
+  position:absolute;right:3vw;bottom:-10px;z-index:-1;
+  font-family:var(--mono);font-weight:700;
+  font-size:clamp(160px,22vw,320px);line-height:1;
+  color:rgba(180,83,10,.10);pointer-events:none;
+  animation:wmbreathe 7s ease-in-out infinite alternate;
+}
+@keyframes wmbreathe{from{opacity:.7}to{opacity:1}}
+::selection{background:rgba(180,83,10,.25)}
+
+/* ---------- анимированный фон: тихий поток лога агента ---------- */
+.bglog{
+  position:fixed;top:0;bottom:0;right:0;width:340px;z-index:-1;
+  overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+}
+.bglog .col{will-change:transform;animation:bgscroll 110s linear infinite}
+.bglog span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.02em;white-space:nowrap;color:rgba(38,34,26,.10);margin:0 4vw 34px 0}
+.bglog span b{color:rgba(180,83,10,.16);font-weight:500}
+@keyframes bgscroll{to{transform:translateY(-50%)}}
+@media (max-width:700px){.bglog{width:220px}}
+@media (prefers-reduced-motion:reduce){.bglog{display:none}.sec-kicker::after{animation:none!important}.hero::after{animation:none}}
+/* ---------- демо-агент (терминальное окно) ---------- */
+.agbtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#FCFAF4;color:var(--ink);border:1.5px solid var(--accent);border-radius:3px;padding:11px 16px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(96,74,38,.4)}
+.agbtn:hover{background:var(--accent);color:#FCFAF4}
+.agbtn .cur{color:var(--accent);animation:blink 1.1s steps(1) infinite}
+.agbtn:hover .cur{color:#FCFAF4}
+.agpanel{position:fixed;right:18px;bottom:74px;z-index:46;width:min(380px,calc(100vw - 24px));height:min(540px,72vh);display:flex;flex-direction:column;background:#FCFAF4;border:1.5px solid var(--hairline);border-radius:8px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(96,74,38,.45);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+.agent-open .agpanel{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease}
+.aghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#EDE7D9;border-bottom:1px solid var(--hairline)}
+.aghead .t{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.aghead .t b{color:var(--accent)}
+.agclose{background:none;border:none;cursor:pointer;font-family:var(--mono);font-size:14px;color:var(--muted);padding:2px 6px}
+.agclose:hover{color:var(--ink)}
+.aglog{flex:1;overflow-y:auto;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+.agmsg{margin-bottom:10px;white-space:pre-line;color:var(--ink)}
+.agmsg.u{color:var(--muted)}
+.agmsg.u::before{content:"ты > "}
+.agmsg.a::before{content:"напарник > ";color:var(--accent)}
+.agmsg.typing{color:var(--muted);font-style:italic}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.agchip{font-family:var(--mono);font-size:11px;padding:6px 10px;border:1px solid var(--hairline);background:#EDE7D9;color:var(--ink);border-radius:3px;cursor:pointer}
+.agchip:hover{border-color:var(--accent);color:var(--accent)}
+.agform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--hairline);background:#EDE7D9}
+.agform input{flex:1;min-width:0;font-family:var(--mono);font-size:13px;padding:9px 10px;border:1px solid var(--hairline);background:#FCFAF4;color:var(--ink);border-radius:3px;outline:none}
+.agform input:focus{border-color:var(--accent)}
+.agform button{font-family:var(--mono);font-size:12px;font-weight:700;padding:9px 12px;background:var(--accent);color:#FCFAF4;border:none;border-radius:3px;cursor:pointer}
+.agform button:hover{background:var(--accent-dark)}
+@media (max-width:700px){.agpanel{right:12px;left:12px;width:auto;bottom:70px;height:min(64vh,520px)}.agbtn{right:12px;bottom:14px}}
+@media (prefers-reduced-motion:reduce){.agpanel{transition:none}.agbtn .cur{animation:none}}
+
+
+/* ---------- terminal chrome (терминальные детали) ---------- */
+.sec-kicker::before{content:"> ";color:var(--accent)}
+.sec-kicker::after{content:"▌";margin-left:3px;color:var(--accent);animation:blink 1.1s steps(1) infinite}
+.hero h1,.sec-head h2,.stat b,.mmenu a.mi{font-family:var(--mono);letter-spacing:-.01em}
+h1,h2,h3{font-weight:700}
+
+/* ---------- transitions (смена секций как «прогон», тема — консоль агента) ---------- */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
+.js .rv.in{opacity:1;transform:none}
+
+.transition{position:fixed;inset:0;z-index:100;background:repeating-linear-gradient(0deg,rgba(180,83,10,.07) 0 1px,transparent 1px 3px),var(--bg);transform:translateY(102%);visibility:hidden;pointer-events:none}
+.transition::before,.transition::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--accent)}
+.transition::before{top:0}
+.transition::after{bottom:0}
+.transition .tr{position:absolute;left:8vw;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:clamp(15px,2vw,22px);color:var(--muted);letter-spacing:.04em;max-width:32ch;white-space:nowrap;overflow:hidden}
+.transition .tr b{color:var(--accent);font-weight:400}
+.transition .tr .c{display:inline-block;width:.55em;height:1.05em;background:var(--accent);vertical-align:-.15em;margin-left:3px;animation:blink 1s steps(1) infinite}
+.transition.cover{visibility:visible;transform:translateY(0);transition:transform .5s cubic-bezier(.76,0,.24,1)}
+.transition.cover .tr{animation:trtype .45s steps(18) .2s backwards}
+.transition.leave{visibility:visible;transform:translateY(-102%);transition:transform .55s cubic-bezier(.76,0,.24,1)}
+@keyframes blink{50%{opacity:0}}
+@keyframes trtype{from{max-width:0}to{max-width:32ch}}
+
+/* ---------- возможности ---------- */
+#features .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px 20px;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.feat:hover{border-color:#C9A878;transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(96,74,38,.35)}
+.feat .f-k{display:block;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.feat h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.feat p{font-size:13.5px;color:var(--muted);line-height:1.5}
+@media (max-width:960px){#features .feat-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){#features .feat-grid{grid-template-columns:1fr}}
+
+/* mobile fullscreen menu (под капсулой, с каскадом пунктов) */
+.mmenu{position:fixed;inset:0;z-index:40;background:rgba(245,241,232,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;justify-content:center;padding:0 9vw;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+body.menu-open{overflow:hidden}
+body.menu-open .mmenu{opacity:1;visibility:visible;transition:opacity .3s ease}
+.mmenu .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.mmenu a.mi{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--hairline);font-weight:800;font-size:clamp(24px,6.4vw,34px);text-transform:uppercase;color:var(--ink);text-decoration:none;opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1)}
+.mmenu a.mi span{font-family:var(--mono);font-size:12px;color:var(--dim);font-weight:400}
+body.menu-open .mmenu a.mi{opacity:1;transform:none}
+body.menu-open .mmenu a.mi:nth-of-type(1){transition-delay:.05s}
+body.menu-open .mmenu a.mi:nth-of-type(2){transition-delay:.11s}
+body.menu-open .mmenu a.mi:nth-of-type(3){transition-delay:.17s}
+body.menu-open .mmenu a.mi:nth-of-type(4){transition-delay:.23s}
+body.menu-open .mmenu a.mi:nth-of-type(5){transition-delay:.29s}
+.mmenu .cta{margin-top:28px}
+@media (min-width:921px){.mmenu{display:none}}
+body.menu-open .burger i{background:transparent}
+body.menu-open .burger i::before{top:0;transform:rotate(45deg)}
+body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
+
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none;transition:none}
+  .transition,.transition.cover,.transition.leave{transition:none}
+  .transition.cover .tr{animation:none}
+  .mmenu a.mi{transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="#">Напарник<i>_</i></a>
+  <div class="navlinks">
+    <a href="#features">Возможности</a>
+    <a href="#packs">Пакеты</a>
+    <a href="#process">Как проходит</a>
+    <a href="#manifesto">Принципы</a>
+    <a href="#faq">Вопросы</a>
+  </div>
+  <a class="btn" href="zayavka.html">Оставить заявку</a>
+  <button class="burger" aria-label="Меню"><i></i></button>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="h-eyebrow">Персональный ИИ-агент · под ключ</div>
+        <h1>Личный ИИ‑агент на твоём <em>компьютере</em></h1>
+        <p class="lead">Ставлю и настраиваю агента, который живёт на твоём компьютере: голосом и текстом управляет умным домом, следит за вакансиями и ценами, держит в порядке файлы и списки. Ты пишешь — он делает.</p>
+        <div class="hero-cta">
+          <a class="btn" href="zayavka.html">Оставить заявку</a>
+          <a class="btn ghost" href="#packs">Смотреть пакеты</a>
+        </div>
+        <div class="hero-note">Работает на <b>твоём</b> железе. Пароли и данные остаются у тебя — <b>в облако не уходят</b>.</div>
+      </div>
+
+      <div class="console" aria-hidden="true">
+        <div class="console-head">
+          <span class="dot live"></span><span class="dot"></span><span class="dot"></span>
+          <span class="console-title">напарник · агент активен</span>
+        </div>
+        <div class="console-body">
+          <div class="line"><span class="t">09:41</span><span class="you">ты (голос):</span> «включи свет на кухне»</div>
+          <div class="line"><span class="t">09:41</span><span class="ok">✓</span> <b>Yeelight, кухня</b> — свет включён · 0.8 сек</div>
+          <div class="line"><span class="t">09:57</span><span class="ok">✓</span> нашёл <b>3 свежие вакансии</b> по твоим фильтрам</div>
+          <div class="line"><span class="t">10:02</span><span class="ok">✓</span> напоминание: <b>фильтр для воды</b> — в 19:00</div>
+          <div class="line"><span class="t">10:15</span><span class="you">ты:</span> а дрель подешевела?</div>
+          <div class="line"><span class="t">10:15</span><span class="ok">✓</span> −12%: <b>4 590 ₽</b> вместо 5 220 ₽</div>
+          <div class="line"><span class="t">10:15</span><span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="container stats-grid">
+      <div class="stat"><b>24/7</b><span>агент на связи, пока работает машина</span></div>
+      <div class="stat"><b>1 <i>вечер</i></b><span>от заявки до работающего агента</span></div>
+      <div class="stat"><b>100%</b><span>данных остаётся на твоём железе</span></div>
+      <div class="stat"><b>0 <i>₽</i></b><span>первый месяц поддержки</span></div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Возможности</div>
+        <h2>Что поручают агенту</h2>
+        <p>Живые сценарии с реальных установок. Нет своей задачи в списке? Опиши её в заявке — если автоматизируется, сделаю.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat"><span class="f-k">дом</span><h3>Умный дом</h3><p>Свет, розетки и датчики Yeelight / Tuya / Xiaomi — по расписанию, текстом или голосом.</p></div>
+        <div class="feat"><span class="f-k">дом</span><h3>Быт и счётчики</h3><p>Напомнит списать воду, поменять фильтр, проветрить перед сном — по твоим правилам.</p></div>
+        <div class="feat"><span class="f-k">работа</span><h3>Вакансии и заказы</h3><p>Следит за hh.ru и биржами фриланса по твоим фильтрам, присылает только подходящие.</p></div>
+        <div class="feat"><span class="f-k">работа</span><h3>Цены и товары</h3><p>Наблюдает за ценами в магазинах: о скидке узнаешь первым, без ручной проверки.</p></div>
+        <div class="feat"><span class="f-k">порядок</span><h3>Файлы и документы</h3><p>Разложит по папкам, переименует пачкой, найдёт «тот договор за март» одним сообщением.</p></div>
+        <div class="feat"><span class="f-k">порядок</span><h3>Резервные копии</h3><p>Ночной бэкап важных папок по расписанию — данные остаются на твоём железе.</p></div>
+        <div class="feat"><span class="f-k">рутина</span><h3>Напоминания и списки</h3><p>Покупки, задачи, дни рождения, счётчики — к нужному часу и без «ой, забыл».</p></div>
+        <div class="feat"><span class="f-k">рутина</span><h3>Утренний брифинг</h3><p>Одно сообщение под кофе: дела на день, погода, что подешевело, что горит.</p></div>
+        <div class="feat"><span class="f-k">медиа</span><h3>Кино и сериалы</h3><p>Скачивает, раскладывает и показывает фильмы на ТВ, следит за новыми сериями.</p></div>
+        <div class="feat"><span class="f-k">связь</span><h3>Почта и голосовые</h3><p>Разберёт входящие, подготовит черновики ответов, расшифрует голосовые в текст.</p></div>
+        <div class="feat"><span class="f-k">связь</span><h3>Наблюдение за интернетом</h3><p>Следит за страницами, объявлениями и наличием товаров, собирает данные в таблицу.</p></div>
+        <div class="feat"><span class="f-k">железо</span><h3>ПК на автопилоте</h3><p>Запускает программы по расписанию, следит за дисками и обновлениями, приводит себя в порядок.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section id="packs">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Выбери свой набор</div>
+        <h2>Три пакета. Один вечер до запуска</h2>
+        <p>Тарифы — черновые, зафиксируем при заявке. Оборудование можно взять своё или заказное.</p>
+      </div>
+      <div class="packs">
+        <div class="pack">
+          <span class="n">01</span>
+          <div class="info">
+            <h3>Старт</h3>
+            <p>Установка на твой Windows-ПК или ноутбук: чат с агентом (голос и текст), базовые сценарии — напоминания, мониторинг, файлы.</p>
+          </div>
+          <div class="meta">запуск · 1 вечер<br>компьютер · твой</div>
+          <div class="price">5 000 ₽<span>только услуга</span><a class="pick" href="zayavka.html?plan=start">Выбрать →</a></div>
+        </div>
+        <div class="pack hot">
+          <span class="n">02</span>
+          <div class="info">
+            <h3>Мини-ПК</h3>
+            <p>Тихая машинка под агента, работает круглосуточно и не занимает твой основной компьютер. Всё из «Старта» плюс умный дом до 10 устройств.</p>
+          </div>
+          <div class="meta">запуск · 1–2 дня<br>оборудование · включено</div>
+          <div class="price">от 38 000 ₽<span>под ключ</span><a class="pick" href="zayavka.html?plan=mini">Выбрать →</a></div>
+        </div>
+        <div class="pack">
+          <span class="n">03</span>
+          <div class="info">
+            <h3>Умный дом</h3>
+            <p>Всё из «Мини-ПК» плюс лампы, розетки и датчики Yeelight / Tuya / Xiaomi — подключение и сценарии под твой распорядок.</p>
+          </div>
+          <div class="meta">запуск · 2–4 дня<br>устройства · включены</div>
+          <div class="price">от 55 000 ₽<span>зависит от устройств</span><a class="pick" href="zayavka.html?plan=home">Выбрать →</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Как проходит</div>
+        <h2>От заявки до первого «✓»</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">01</span>
+          <h3>Заявка</h3>
+          <p>Оставляешь заявку — на сайте, в Telegram или на почте. Обсуждаем, что агент должен делать именно у тебя.</p>
+          <span class="t">15 минут</span>
+        </div>
+        <div class="step">
+          <span class="n">02</span>
+          <h3>Установка</h3>
+          <p>Подключаюсь удалённо, ставлю агента, настраиваю безопасность и автозапуск.</p>
+          <span class="t">1–2 часа</span>
+        </div>
+        <div class="step">
+          <span class="n">03</span>
+          <h3>Под тебя</h3>
+          <p>Умный дом, фильтры вакансий, списки и уведомления. Проверяем на живых задачах.</p>
+          <span class="t">30 минут</span>
+        </div>
+        <div class="step">
+          <span class="n">04</span>
+          <h3>Поддержка</h3>
+          <p>Вопросы и доработки — прямо в чат. Первый месяц бесплатно.</p>
+          <span class="t">постоянно</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section id="manifesto">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Напарник — это…</div>
+        <h2>Три принципа, без мелкого шрифта</h2>
+      </div>
+      <div class="manifesto">
+        <div class="mf">
+          <h3>Ты поручаешь — <i>он делает</i></h3>
+          <p>Никаких кнопок и интерфейсов: ты просто пишешь агенту в чате, как человеку. Сложность остаётся внутри — тебе виден только результат.</p>
+        </div>
+        <div class="mf">
+          <h3>Всё критичное — <i>у тебя</i></h3>
+          <p>Переписки, пароли умного дома и файлы живут на твоей машине. Голос распознаётся локально. Наружу уходят только те запросы, ради которых агент и нужен.</p>
+        </div>
+        <div class="mf">
+          <h3>Без магии — <i>по-честному</i></h3>
+          <p>Называю прямо, что агент сможет, а что нет, ещё до заявки. Если задача не по зубам — скажу сразу, а не возьму деньги и буду «пытаться».</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <div class="quote">
+    <div class="container">
+      <blockquote>«Пусть техника работает <i>на тебя</i>, а не наоборот. Об остальном — позаботимся.»</blockquote>
+      <cite>— Вячеслав, основатель «Напарника»</cite>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">Вопросы</div>
+        <h2>Что обычно спрашивают</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Куда уходят мои данные и переписки?</summary>
+          <div class="a">Агент работает на твоём компьютере: переписки с ботом, пароли умного дома и файлы остаются у тебя. Наружу уходят только те запросы, ради которых агент и нужен — например, поиск вакансий. Ключи хранятся локально и никуда не передаются.</div>
+        </details>
+        <details>
+          <summary>Какой компьютер нужен?</summary>
+          <div class="a">Для «Старта» — Windows 10/11, 8 ГБ памяти и стабильный интернет. Ноутбук тоже подойдёт, но агент работает только когда он включён. Хочешь агента «на постоянке» — бери пакет с мини-ПК: размером с мыльницу, почти не слышен, потребляет как лампочка.</div>
+        </details>
+        <details>
+          <summary>А если что-то сломается?</summary>
+          <div class="a">30 дней гарантии: чиню бесплатно. Дальше — по подписке поддержки, но простые вопросы не останутся без ответа.</div>
+        </details>
+        <details>
+          <summary>Можно потом переехать на другой компьютер?</summary>
+          <div class="a">Да, перенос занимает около часа. При переезде на новое оборудование — скидка 50% на повторную установку.</div>
+        </details>
+        <details>
+          <summary>Нужно ли разбираться в технике?</summary>
+          <div class="a">Нет. После установки ты общаешься с ботом в чате, как с обычным контактом. Всё техническое остаётся на моей стороне.</div>
+        </details>
+        <details>
+          <summary>Это же просто ChatGPT?</summary>
+          <div class="a">Нет. Чат только разговаривает, а агент действует: включает свет, качает фильм на ТВ, проверяет вакансии по расписанию, следит за ценами и раскладывает файлы. И живёт он на твоём компьютере, а не в чужом облаке.</div>
+        </details>
+        <details>
+          <summary>А если у меня нет Telegram?</summary>
+          <div class="a">Telegram — самый удобный канал для агента, но не единственный: заявки принимаю и на почту, отвечаю туда же. Хочешь другой мессенджер — напиши, обсудим, что реально сделать.</div>
+        </details>
+        <details>
+          <summary>Чего агент точно не сделает?</summary>
+          <div class="a">Не будет покупать вещи без подтверждения, писать от твоего имени и лезть в банковские операции. Всё чувствительное — только с твоей явной команды. Это принципиально.</div>
+        </details>
+        <details>
+          <summary>Что входит в поддержку?</summary>
+          <div class="a">Правки сценариев, добавление устройств и новых задач, ответы на вопросы. Постоянный контроль — 1 000 ₽/мес, первый месяц бесплатно.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section>
+    <div class="container">
+      <div class="final">
+        <div class="sec-kicker">Заявка</div>
+        <h2>Запусти своего агента за один вечер</h2>
+        <p>Опиши в двух словах, что хочешь поручить агенту. Отвечаю лично, обычно в течение часа.</p>
+        <a class="btn" href="zayavka.html">Оставить заявку</a>
+        <span class="alt">или сразу: <a href="https://t.me/DziritDoUrdenn" target="_blank" rel="noopener">Telegram @DziritDoUrdenn</a> · <a href="mailto:sirwander07@gmail.com">sirwander07@gmail.com</a></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>© 2026 Напарник · Установка и настройка персональных ИИ-агентов</span>
+    <span>Telegram: <a href="https://t.me/DziritDoUrdenn">@DziritDoUrdenn</a> · Почта: <a href="mailto:sirwander07@gmail.com">sirwander07@gmail.com</a></span>
+  </div>
+</footer>
+
+<!-- мобильное полноэкранное меню -->
+<div class="mmenu" id="mmenu">
+  <div class="k">Навигация</div>
+  <a class="mi" href="#features">Возможности <span>01</span></a>
+  <a class="mi" href="#packs">Пакеты <span>02</span></a>
+  <a class="mi" href="#process">Как проходит <span>03</span></a>
+  <a class="mi" href="#manifesto">Принципы <span>04</span></a>
+  <a class="mi" href="#faq">Вопросы <span>05</span></a>
+  <a class="btn cta" href="zayavka.html">Оставить заявку</a>
+</div>
+
+<!-- демо-агент -->
+<button class="agbtn" id="agbtn" aria-expanded="false"><span class="cur">▌</span>Спросить агента</button>
+<div class="agpanel" id="agpanel" role="dialog" aria-label="Демо-агент Напарника">
+  <div class="aghead"><span class="t"><b>напарник</b> демо-агент</span><button class="agclose" id="agclose" aria-label="Закрыть">✕</button></div>
+  <div class="aglog" id="aglog"></div>
+  <form class="agform" id="agform"><input id="aginput" type="text" placeholder="спроси что-нибудь…" autocomplete="off"><button type="submit">&gt;_</button></form>
+</div>
+
+<!-- оверлей перехода между секциями -->
+<div class="transition" aria-hidden="true"><div class="tr">&gt; cd <b id="trPath"></b><span class="c"></span></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var d = document, root = d.documentElement;
+  root.classList.add('js');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* плавность даёт переход-кадр; собственно скролл под кадром — мгновенный (и надёжный в любом браузере) */
+  root.style.scrollBehavior = 'auto';
+
+  /* ---- reveal: секции проявляются каскадом, как строки консоли ---- */
+  var SEL = '.sec-head,.stat,.feat,.pack,.step,.mf,.faq details,.quote blockquote,.quote cite,.final > *,.hero .h-eyebrow,.hero h1,.hero .lead,.hero .hero-cta,.hero .hero-note,.console';
+  var els = [].slice.call(d.querySelectorAll(SEL));
+  els.forEach(function(e){ e.classList.add('rv'); });
+
+  function show(e, i){ e.style.transitionDelay = (i * 70) + 'ms'; e.classList.add('in'); }
+  function hide(e){ e.style.transitionDelay = ''; e.classList.remove('in'); }
+
+  /* reveal: периодическая проверка видимости — работает и там, где нет кадров/событий скролла (умный ТВ, webview) */
+  function revealInView(){
+    var vh = window.innerHeight, i = 0;
+    els.forEach(function(e){
+      if (e.__done) return;
+      var r = e.getBoundingClientRect();
+      if (r.top < vh * .92 && r.bottom > -40){ e.__done = true; show(e, i++); }
+    });
+  }
+  window.addEventListener('scroll', revealInView, { passive: true });
+  window.addEventListener('resize', revealInView);
+  revealInView();
+  setInterval(revealInView, 150);
+
+  /* ---- переход по меню: кадр с командой cd закрывает экран, секция проявляется под ним ---- */
+  var ov = d.querySelector('.transition'), path = d.getElementById('trPath');
+  var NAMES = { features: 'возможности/', packs: 'пакеты/', process: 'установка/', manifesto: 'принципы/', faq: 'вопросы/' };
+  var busy = false;
+
+  function topOf(el){ return el.getBoundingClientRect().top + window.scrollY - 96; }
+  function hideMenu(){ d.body.classList.remove('menu-open'); }
+  function replay(sec){
+    var kids = [].slice.call(sec.querySelectorAll('.rv'));
+    kids.forEach(hide);
+    setTimeout(function(){
+      kids.forEach(function(e, i){ show(e, i); });
+    }, 60);
+  }
+  function playTransition(hash){
+    var t = d.querySelector(hash);
+    if (!t) return true;
+    if (reduce || !ov){ window.scrollTo({top: topOf(t), behavior: 'instant'}); try{ history.replaceState(null, '', hash); }catch(e){} return false; }
+    if (busy) return false;
+    busy = true;
+    hideMenu();
+    path.textContent = NAMES[hash.slice(1)] || hash.slice(1);
+    ov.classList.remove('leave');
+    ov.classList.add('cover');
+    setTimeout(function(){
+      [].slice.call(t.querySelectorAll('.rv')).forEach(hide);
+      window.scrollTo({top: topOf(t), behavior: 'instant'});
+      try{ history.replaceState(null, '', hash); }catch(e){}
+      ov.classList.remove('cover');
+      ov.classList.add('leave');
+      setTimeout(function(){
+        ov.classList.remove('leave');
+        replay(t);
+        busy = false;
+      }, 550);
+    }, 1400);
+    return false;
+  }
+
+  /* все якорные ссылки на странице → кинематографичный переход */
+  [].slice.call(d.querySelectorAll('a[href^="#"]')).forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var h = a.getAttribute('href');
+      if (!h || h.length < 2) return;
+      ev.preventDefault();
+      playTransition(h);
+    });
+  });
+
+  /* ---- бургер-меню (мобильные) ---- */
+  var burger = d.querySelector('.burger');
+  if (burger) burger.addEventListener('click', function(){ d.body.classList.toggle('menu-open'); });
+  [].slice.call(d.querySelectorAll('.mmenu a')).forEach(function(a){
+    a.addEventListener('click', function(){ hideMenu(); });
+  });
+  d.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideMenu(); });
+
+  /* анимированный фон: тихий поток лога агента (справа, за контентом) */
+  if (!reduce) {
+    var bg = d.createElement('div'); bg.className = 'bglog'; bg.setAttribute('aria-hidden', 'true');
+    var lines = [
+      '> ping дом.локал — 0.8 мс',
+      '> systemctl status напарник — активен',
+      '✓ свет на кухне: включён',
+      '> ls ~/напоминания — 2 на сегодня',
+      '✓ вакансии: 3 новых подходящих',
+      '> дрель: нашёл на 12% дешевле',
+      '✓ ночной бэкап: скопирован',
+      '> uptime 24/7 — сон не нужен',
+      '✓ фильтр воды: хватит на 3 недели',
+      '> заказы: проверил новые лоты',
+      '✓ напоминание: 18:00 — звонок',
+      '> отчёт за неделю: готов'
+    ];
+    var half = '<div class="half">' + lines.map(function(l){
+      return '<span>' + (l.charAt(0) === '✓' ? '<b>✓</b> ' + l.slice(2) : l) + '</span>';
+    }).join('') + '</div>';
+    bg.innerHTML = '<div class="col">' + half + half + '</div>';
+    d.body.appendChild(bg);
+  }
+
+  /* демо-агент: терминальное окно, отвечает офлайн по правилам */
+  var abtn = d.getElementById('agbtn'), apanel = d.getElementById('agpanel'), aclose = d.getElementById('agclose'), aform = d.getElementById('agform'), ainput = d.getElementById('aginput'), aglog = d.getElementById('aglog');
+  var AG_I = [{"k": ["привет", "здравств", "хай", "hello", "hi", "добр"], "a": "Привет! Я демо-агент — знаю всё про Напарника.\nСпрашивай: возможности, цены, сроки, железо, безопасность."}, {"k": ["цена", "стоит", "сколько", "тариф", "прайс", "расцен", "дорого", "деньг", "руб"], "a": "Старт (агент на твоём ПК) — 5 000 ₽.\nМини-ПК «под ключ» — от 38 000 ₽.\nУмный дом — от 55 000 ₽.\nПоддержка — 1 000 ₽/мес, первый месяц бесплатно.\nЦены черновые — зафиксируем при заявке."}, {"k": ["быстр", "срок", "когда", "долго", "время"], "a": "От заявки до работающего агента — один вечер.\nЗаявка — 15 минут, установка и настройка — 1–2 часа."}, {"k": ["желез", "комп", "ноут", "потянет", "требован", "системн", "мак", "windows", "виндоус", "linux"], "a": "Хватит любого ПК или ноутбука на Windows 10/11 с 8+ ГБ памяти.\nДля локального ИИ-мозга хочется помощнее — подберём под твою машину. Mac и Linux — обсудим в личке."}, {"k": ["безопас", "приват", "парол", "данн", "утеч", "конфиденц"], "a": "Всё работает на твоём компьютере — в облако не уходит.\nПароли и данные остаются у тебя."}, {"k": ["умеет", "может", "функци", "возможност", "задач", "зачем"], "a": "Умеет: умный дом, вакансии и заказы, цены и товары, напоминания и списки, файлы и бэкапы, кино и сериалы на ТВ, почта и голосовые, утренний брифинг.\nЧего нет в списке — опиши своими словами в заявке."}, {"k": ["гаранти", "слома", "не так", "почин", "поддерж", "ремонт", "отвал"], "a": "Гарантия 30 дней — если что-то отвалится, чиню бесплатно.\nДальше поддержка 1 000 ₽/мес (первый месяц бесплатно)."}, {"k": ["связ", "контакт", "телеграм", "telegram", "написат", "позвон", "тг", "мессендж", "ватсап", "whatsapp", "вконтакте", "почт", "письм", "gmail", "mail"], "a": "Telegram: t.me/DziritDoUrdenn\nПочта: sirwander07@gmail.com\nИли оставь заявку на этой странице — отвечу в течение часа."}, {"k": ["оплат", "платить", "предоплат", "перевод", "карт"], "a": "Порядок оплаты обсуждаем при заявке — сначала покажу агента в деле, потом деньги."}, {"k": ["бот", "робот", "человек", "живой", "настоящ", "интеллект", "нейро"], "a": "Я — демо на правилах, живу прямо на этой странице.\nНастоящий агент ставится на твой компьютер, и он умнее меня — он и станет твоим."}, {"k": ["спасибо", "благодар"], "a": "Всегда пожалуйста! Дальше — кнопка «Оставить заявку» внизу страницы."}];
+  var AG_FALLBACK = "Не понял вопрос — я демо и знаю только этот сайт :)\nЖми подсказку ниже. Связь: t.me/DziritDoUrdenn или sirwander07@gmail.com";
+  var AG_CHIPS = ["Сколько стоит?", "Как быстро поставишь?", "Что нужно от железа?", "Это безопасно?", "Что умеет агент?", "Как связаться?"];
+  var AG_GREET = "Привет! Я демо-агент — знаю всё про Напарника.\nСпроси что-нибудь или жми подсказки.";
+  function agAnswer(q){
+    var s = (q || '').toLowerCase(), best = null, bs = 0;
+    for (var i = 0; i < AG_I.length; i++){
+      var sc = 0;
+      for (var j = 0; j < AG_I[i].k.length; j++) if (s.indexOf(AG_I[i].k[j]) !== -1) sc++;
+      if (sc > bs){ bs = sc; best = AG_I[i].a; }
+    }
+    return bs ? best : AG_FALLBACK;
+  }
+  function agScroll(){ aglog.scrollTop = aglog.scrollHeight; }
+  function agAdd(cls, text){ var m = d.createElement('div'); m.className = 'agmsg ' + cls; m.textContent = text; aglog.appendChild(m); agScroll(); return m; }
+  var agChipsRow = d.createElement('div'); agChipsRow.className = 'chip-row';
+  AG_CHIPS.forEach(function(c){ var b = d.createElement('button'); b.type = 'button'; b.className = 'agchip'; b.textContent = c; b.addEventListener('click', function(){ ask(c); }); agChipsRow.appendChild(b); });
+  function agChipsDown(){ aglog.appendChild(agChipsRow); agScroll(); }
+  var agBusy = false, agStarted = false;
+  function ask(q){
+    if (agBusy || !q) return; agBusy = true;
+    agAdd('u', q);
+    if (reduce){ agAdd('a', agAnswer(q)); agChipsDown(); agBusy = false; return; }
+    var t = agAdd('a typing', 'печатает…');
+    setTimeout(function(){ t.textContent = agAnswer(q); t.classList.remove('typing'); agChipsDown(); agBusy = false; agScroll(); }, Math.min(1100, 350 + q.length * 12));
+  }
+  function agStart(){ if (agStarted) return; agStarted = true; agAdd('a', AG_GREET); }
+  function openAgent(){ root.classList.add('agent-open'); abtn.setAttribute('aria-expanded', 'true'); agStart(); agChipsDown(); if (window.innerWidth > 700) setTimeout(function(){ try { ainput.focus(); } catch(e){} }, 260); }
+  function closeAgent(){ root.classList.remove('agent-open'); abtn.setAttribute('aria-expanded', 'false'); }
+  abtn.addEventListener('click', function(){ root.classList.contains('agent-open') ? closeAgent() : openAgent(); });
+  aclose.addEventListener('click', closeAgent);
+  aform.addEventListener('submit', function(e){ e.preventDefault(); var v = ainput.value.trim(); ainput.value = ''; ask(v); });
+  d.addEventListener('keydown', function(e){ if (e.key === 'Escape' && root.classList.contains('agent-open')) closeAgent(); });
+})();
+</script>
+
+</body>
+</html>
