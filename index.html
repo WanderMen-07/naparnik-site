@@ -360,12 +360,13 @@ footer a{color:var(--muted)}
 @keyframes wmbreathe{from{opacity:.7}to{opacity:1}}
 ::selection{background:rgba(180,83,10,.25)}
 
-/* ---------- фон: линейный мини-ПК ---------- */
-.bgpc{position:fixed;inset:0;z-index:-1;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding-right:3vw}
-.bgpc svg{width:min(600px,50vw);opacity:.9;animation:pcfloat 9s ease-in-out infinite alternate}
-@keyframes pcfloat{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
-@media (max-width:700px){.bgpc{justify-content:center;padding:0}.bgpc svg{width:78vw;opacity:.55}}
-@media (prefers-reduced-motion:reduce){.bgpc svg{animation:none}.sec-kicker::after{animation:none!important}.hero::after{animation:none}}
+/* ---------- фон: живая строка терминала ---------- */
+.bgline{position:fixed;left:6vw;bottom:12vh;z-index:-1;pointer-events:none;font-family:var(--mono);font-size:clamp(18px,2.2vw,28px);color:rgba(38,34,26,.16);white-space:nowrap}
+.bgline .p{color:rgba(180,83,10,.30)}
+.bgline .ans{color:rgba(62,123,39,.28)}
+.bgline .cur{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;background:rgba(180,83,10,.32);animation:blink 1.05s steps(1) infinite}
+@media (max-width:700px){.bgline{font-size:15px;left:5vw;bottom:8vh}}
+@media (prefers-reduced-motion:reduce){.bgline .cur{animation:none}.sec-kicker::after{animation:none!important}.hero::after{animation:none}}
 /* ---------- демо-агент (терминальное окно) ---------- */
 .agbtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#FCFAF4;color:var(--ink);border:1.5px solid var(--accent);border-radius:3px;padding:11px 16px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(96,74,38,.4)}
 .agbtn:hover{background:var(--accent);color:#FCFAF4}
@@ -457,23 +458,7 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
 </style>
 </head>
 <body>
-<div class="bgpc" aria-hidden="true"><svg viewBox="0 0 560 420" fill="none">
-  <rect x="70" y="120" width="380" height="220" rx="10" stroke="rgba(180,83,10,.28)" stroke-width="2.5"/>
-  <rect x="96" y="150" width="250" height="120" rx="6" stroke="rgba(38,34,26,.18)" stroke-width="2"/>
-  <text x="104" y="176" font-family="IBM Plex Mono,monospace" font-size="11" fill="rgba(180,83,10,.4)">напарник@дом:~$</text>
-  <line x1="104" y1="196" x2="300" y2="196" stroke="rgba(38,34,26,.14)" stroke-width="2"/>
-  <line x1="104" y1="216" x2="260" y2="216" stroke="rgba(38,34,26,.12)" stroke-width="2"/>
-  <line x1="104" y1="236" x2="290" y2="236" stroke="rgba(38,34,26,.10)" stroke-width="2"/>
-  <rect x="368" y="150" width="60" height="14" rx="3" stroke="rgba(180,83,10,.30)" stroke-width="2"/>
-  <circle cx="430" cy="300" r="5" fill="rgba(180,83,10,.45)"/>
-  <rect x="96" y="290" width="150" height="24" rx="4" stroke="rgba(38,34,26,.16)" stroke-width="2"/>
-  <path d="M70 260 H30 V80 H200" stroke="rgba(180,83,10,.22)" stroke-width="2" stroke-dasharray="6 6"/>
-  <circle cx="200" cy="80" r="10" stroke="rgba(180,83,10,.25)" stroke-width="2"/>
-  <circle cx="200" cy="80" r="4" fill="rgba(180,83,10,.30)"/>
-  <path d="M450 340 H530 V150 H510" stroke="rgba(180,83,10,.18)" stroke-width="2" stroke-dasharray="6 6"/>
-  <circle cx="510" cy="150" r="9" stroke="rgba(180,83,10,.22)" stroke-width="2"/>
-  <text x="86" y="368" font-family="IBM Plex Mono,monospace" font-size="11" fill="rgba(180,83,10,.4)">MINI-PC · 24/7 · ЛОКАЛЬНО</text>
-</svg></div>
+<div class="bgline" aria-hidden="true"><span class="p">напарник@дом:~$</span> <span id="bgtt"></span><span class="cur"></span></div>
 
 <nav class="nav">
   <a class="brand" href="#">Напарник<i>_</i></a>
@@ -770,6 +755,28 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
   els.forEach(function(e){ e.classList.add('rv'); });
 
   function show(e, i){ e.style.transitionDelay = (i * 70) + 'ms'; e.classList.add('in'); }
+
+  /* ---- фон: живая строка терминала (печать команд + ответ) ---- */
+  var tt = d.getElementById('bgtt');
+  if (tt) {
+    var CMDS = ['свет на кухне — включить', 'вакансии — новые за сегодня', 'бэкап — сделать сейчас', 'цена на кофе — проверить', 'фильм на вечер — найти', 'напомнить в 18:00 — звонок'];
+    var ci = 0, pos = 0, del = false;
+    function tick(){
+      var s = CMDS[ci];
+      if (!del) {
+        pos++;
+        tt.textContent = s.slice(0, pos);
+        if (pos >= s.length) { del = true; setTimeout(function(){ tt.textContent = '✓ готово'; setTimeout(function(){ tt.textContent = ''; }, 900); setTimeout(tick, 2200); }, 700); return; }
+        setTimeout(tick, 55 + Math.random() * 70);
+      } else {
+        pos--;
+        if (pos <= 0) { del = false; ci = (ci + 1) % CMDS.length; setTimeout(tick, 400); tt.textContent = ''; return; }
+        tt.textContent = s.slice(0, pos);
+        setTimeout(tick, 26);
+      }
+    }
+    if (reduce) { tt.textContent = CMDS[0]; } else { setTimeout(tick, 900); }
+  }
   function hide(e){ e.style.transitionDelay = ''; e.classList.remove('in'); }
 
   /* reveal: периодическая проверка видимости — работает и там, где нет кадров/событий скролла (умный ТВ, webview) */
@@ -843,7 +850,7 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
   });
   d.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideMenu(); });
 
-  /* фон: линейный мини-ПК — статичный SVG в .bgpc, JS не нужен */
+  /* фон: живая строка терминала — печать команд в .bgline (reduce: статичная строка) */
 
   /* демо-агент: терминальное окно, отвечает офлайн по правилам */
   var abtn = d.getElementById('agbtn'), apanel = d.getElementById('agpanel'), aclose = d.getElementById('agclose'), aform = d.getElementById('agform'), ainput = d.getElementById('aginput'), aglog = d.getElementById('aglog');

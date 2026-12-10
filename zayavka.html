@@ -164,12 +164,12 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
   .actions .btn{width:100%;text-align:center}
 }
 
-/* ---------- фон: линейный мини-ПК ---------- */
-.bgpc{position:fixed;inset:0;z-index:-1;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding-right:3vw}
-.bgpc svg{width:min(600px,50vw);opacity:.9;animation:pcfloat 9s ease-in-out infinite alternate}
-@keyframes pcfloat{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
-@media (max-width:700px){.bgpc{justify-content:center;padding:0}.bgpc svg{width:78vw;opacity:.55}}
-@media (prefers-reduced-motion:reduce){.bgpc svg{animation:none}.sec-kicker::after{animation:none}.hero::after{animation:none}}
+/* ---------- фон: живая строка терминала (только на анкете без анимации печати) ---------- */
+.bgline{position:fixed;left:6vw;bottom:12vh;z-index:-1;pointer-events:none;font-family:var(--mono);font-size:clamp(18px,2.2vw,28px);color:rgba(38,34,26,.16);white-space:nowrap}
+.bgline .p{color:rgba(180,83,10,.30)}
+.bgline .cur{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;background:rgba(180,83,10,.32);animation:blink 1.05s steps(1) infinite}
+@media (max-width:700px){.bgline{font-size:15px;left:5vw;bottom:8vh}}
+@media (prefers-reduced-motion:reduce){.bgline .cur{animation:none}.sec-kicker::after{animation:none}.hero::after{animation:none}}
 
 /* ---------- демо-агент (терминальное окно) ---------- */
 .agbtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#FCFAF4;color:var(--ink);border:1.5px solid var(--accent);border-radius:3px;padding:11px 16px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(96,74,38,.4)}
@@ -202,23 +202,7 @@ footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:
 </style>
 </head>
 <body>
-<div class="bgpc" aria-hidden="true"><svg viewBox="0 0 560 420" fill="none">
-  <rect x="70" y="120" width="380" height="220" rx="10" stroke="rgba(180,83,10,.28)" stroke-width="2.5"/>
-  <rect x="96" y="150" width="250" height="120" rx="6" stroke="rgba(38,34,26,.18)" stroke-width="2"/>
-  <text x="104" y="176" font-family="IBM Plex Mono,monospace" font-size="11" fill="rgba(180,83,10,.4)">напарник@дом:~$</text>
-  <line x1="104" y1="196" x2="300" y2="196" stroke="rgba(38,34,26,.14)" stroke-width="2"/>
-  <line x1="104" y1="216" x2="260" y2="216" stroke="rgba(38,34,26,.12)" stroke-width="2"/>
-  <line x1="104" y1="236" x2="290" y2="236" stroke="rgba(38,34,26,.10)" stroke-width="2"/>
-  <rect x="368" y="150" width="60" height="14" rx="3" stroke="rgba(180,83,10,.30)" stroke-width="2"/>
-  <circle cx="430" cy="300" r="5" fill="rgba(180,83,10,.45)"/>
-  <rect x="96" y="290" width="150" height="24" rx="4" stroke="rgba(38,34,26,.16)" stroke-width="2"/>
-  <path d="M70 260 H30 V80 H200" stroke="rgba(180,83,10,.22)" stroke-width="2" stroke-dasharray="6 6"/>
-  <circle cx="200" cy="80" r="10" stroke="rgba(180,83,10,.25)" stroke-width="2"/>
-  <circle cx="200" cy="80" r="4" fill="rgba(180,83,10,.30)"/>
-  <path d="M450 340 H530 V150 H510" stroke="rgba(180,83,10,.18)" stroke-width="2" stroke-dasharray="6 6"/>
-  <circle cx="510" cy="150" r="9" stroke="rgba(180,83,10,.22)" stroke-width="2"/>
-  <text x="86" y="368" font-family="IBM Plex Mono,monospace" font-size="11" fill="rgba(180,83,10,.4)">MINI-PC · 24/7 · ЛОКАЛЬНО</text>
-</svg></div>
+<div class="bgline" aria-hidden="true"><span class="p">напарник@дом:~$</span> <span id="bgtt">заявка — заполнить</span><span class="cur"></span></div>
 
 <header class="topbar">
   <div class="container topbar-in">
