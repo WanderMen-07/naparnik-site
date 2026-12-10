@@ -90,6 +90,8 @@ a{color:inherit}
   display:grid;grid-template-columns:1.08fr .92fr;
   gap:48px;align-items:center;position:relative;
 }
+/* мягкая «дымка» под текстом hero — приглушает линии миллиметровки под буквами */
+.hero-grid::before{content:"";position:absolute;inset:-24px -36px -18px;background:radial-gradient(closest-side,rgba(245,241,232,.9),rgba(245,241,232,0) 80%);pointer-events:none}
 .h-eyebrow{
   font-family:var(--mono);font-size:12px;font-weight:600;
   letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
@@ -393,6 +395,7 @@ footer a{color:var(--muted)}
 .agform input:focus{border-color:var(--accent)}
 .agform button{font-family:var(--mono);font-size:12px;font-weight:700;padding:9px 12px;background:var(--accent);color:#FCFAF4;border:none;border-radius:3px;cursor:pointer}
 .agform button:hover{background:var(--accent-dark)}
+@media (max-width:920px){.agbtn{font-size:11px;padding:9px 12px;right:12px;bottom:12px;letter-spacing:.03em}}
 @media (max-width:700px){.agpanel{right:12px;left:12px;width:auto;bottom:70px;height:min(64vh,520px)}.agbtn{right:12px;bottom:14px}}
 @media (prefers-reduced-motion:reduce){.agpanel{transition:none}.agbtn .cur{animation:none}}
 
@@ -404,7 +407,7 @@ footer a{color:var(--muted)}
 h1,h2,h3{font-weight:700}
 
 /* ---------- transitions (смена секций как «прогон», тема — консоль агента) ---------- */
-.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s cubic-bezier(.22,.61,.36,1)}
 .js .rv.in{opacity:1;transform:none}
 
 .transition{position:fixed;inset:0;z-index:100;background:repeating-linear-gradient(0deg,rgba(180,83,10,.07) 0 1px,transparent 1px 3px),var(--bg);transform:translateY(102%);visibility:hidden;pointer-events:none}
@@ -762,7 +765,7 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
   var els = [].slice.call(d.querySelectorAll(SEL));
   els.forEach(function(e){ e.classList.add('rv'); });
 
-  function show(e, i){ e.style.transitionDelay = (i * 70) + 'ms'; e.classList.add('in'); }
+  function show(e, i){ e.style.transitionDelay = (i * 35) + 'ms'; e.classList.add('in'); }
 
   /* ---- фон: живая строка терминала (печать команд + ответ) ---- */
   var tt = d.getElementById('bgtt');
@@ -793,7 +796,7 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
     els.forEach(function(e){
       if (e.__done) return;
       var r = e.getBoundingClientRect();
-      if (r.top < vh * .92 && r.bottom > -40){ e.__done = true; show(e, i++); }
+      if (r.top < vh * .98 && r.bottom > -40){ e.__done = true; show(e, i++); }
     });
   }
   window.addEventListener('scroll', revealInView, { passive: true });
