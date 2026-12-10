@@ -360,19 +360,9 @@ footer a{color:var(--muted)}
 @keyframes wmbreathe{from{opacity:.7}to{opacity:1}}
 ::selection{background:rgba(180,83,10,.25)}
 
-/* ---------- анимированный фон: тихий поток лога агента ---------- */
-.bglog{
-  position:fixed;top:0;bottom:0;right:0;width:340px;z-index:-1;
-  overflow:hidden;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
-  mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
-}
-.bglog .col{will-change:transform;animation:bgscroll 110s linear infinite}
-.bglog span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.02em;white-space:nowrap;color:rgba(38,34,26,.10);margin:0 4vw 34px 0}
-.bglog span b{color:rgba(180,83,10,.16);font-weight:500}
-@keyframes bgscroll{to{transform:translateY(-50%)}}
-@media (max-width:700px){.bglog{width:220px}}
-@media (prefers-reduced-motion:reduce){.bglog{display:none}.sec-kicker::after{animation:none!important}.hero::after{animation:none}}
+/* ---------- анимированный фон: живая сеть узлов ---------- */
+#bgnet{position:fixed;inset:0;z-index:-1;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#bgnet{display:none}.sec-kicker::after{animation:none!important}.hero::after{animation:none}}
 /* ---------- демо-агент (терминальное окно) ---------- */
 .agbtn{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:#FCFAF4;color:var(--ink);border:1.5px solid var(--accent);border-radius:3px;padding:11px 16px;cursor:pointer;box-shadow:0 12px 30px -14px rgba(96,74,38,.4)}
 .agbtn:hover{background:var(--accent);color:#FCFAF4}
@@ -833,28 +823,71 @@ body.menu-open .burger i::after{top:0;transform:rotate(-45deg)}
   });
   d.addEventListener('keydown', function(e){ if (e.key === 'Escape') hideMenu(); });
 
-  /* анимированный фон: тихий поток лога агента (справа, за контентом) */
+  /* анимированный фон: живая сеть узлов с точками-данными */
   if (!reduce) {
-    var bg = d.createElement('div'); bg.className = 'bglog'; bg.setAttribute('aria-hidden', 'true');
-    var lines = [
-      '> ping дом.локал — 0.8 мс',
-      '> systemctl status напарник — активен',
-      '✓ свет на кухне: включён',
-      '> ls ~/напоминания — 2 на сегодня',
-      '✓ вакансии: 3 новых подходящих',
-      '> дрель: нашёл на 12% дешевле',
-      '✓ ночной бэкап: скопирован',
-      '> uptime 24/7 — сон не нужен',
-      '✓ фильтр воды: хватит на 3 недели',
-      '> заказы: проверил новые лоты',
-      '✓ напоминание: 18:00 — звонок',
-      '> отчёт за неделю: готов'
-    ];
-    var half = '<div class="half">' + lines.map(function(l){
-      return '<span>' + (l.charAt(0) === '✓' ? '<b>✓</b> ' + l.slice(2) : l) + '</span>';
-    }).join('') + '</div>';
-    bg.innerHTML = '<div class="col">' + half + half + '</div>';
-    d.body.appendChild(bg);
+    var bgc = d.createElement('canvas'); bgc.id = 'bgnet'; bgc.setAttribute('aria-hidden', 'true');
+    d.body.appendChild(bgc);
+    var bctx = bgc.getContext('2d'), BW = 0, BH = 0, bnodes = [], bpk = [], bmx = .5, bmy = .5, blast = 0;
+    function bpkNew(){
+      var n = bnodes.length, i = (Math.random()*n)|0, j = (Math.random()*n)|0;
+      if (j === i) j = (j+1)%n;
+      return {i:i, j:j, p:0, s:.005+Math.random()*.007};
+    }
+    function bsize(){
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      BW = innerWidth; BH = innerHeight;
+      bgc.width = BW*dpr; bgc.height = BH*dpr;
+      bgc.style.width = BW+'px'; bgc.style.height = BH+'px';
+      bctx.setTransform(dpr,0,0,dpr,0,0);
+      bnodes = [];
+      var n = Math.min(110, Math.round(BW*BH/13000));
+      for (var i = 0; i < n; i++) bnodes.push({x:Math.random()*BW, y:Math.random()*BH, vx:(Math.random()-.5)*.22, vy:(Math.random()-.5)*.16, r:1.4+Math.random()*1.2});
+      bpk = [];
+      for (i = 0; i < 6; i++) bpk.push(bpkNew());
+    }
+    addEventListener('resize', bsize);
+    addEventListener('pointermove', function(e){ bmx = e.clientX/BW; bmy = e.clientY/BH; }, {passive:true});
+    bsize();
+    function bframe(t){
+      requestAnimationFrame(bframe);
+      if (t - blast < 32) return;
+      blast = t;
+      bctx.clearRect(0,0,BW,BH);
+      var ox = (bmx-.5)*-18, oy = (bmy-.5)*-12, i, j, D = 160;
+      for (i = 0; i < bnodes.length; i++){
+        var nn = bnodes[i];
+        nn.x += nn.vx; nn.y += nn.vy;
+        if (nn.x < -30) nn.x = BW+30; else if (nn.x > BW+30) nn.x = -30;
+        if (nn.y < -30) nn.y = BH+30; else if (nn.y > BH+30) nn.y = -30;
+      }
+      bctx.lineWidth = 1;
+      for (i = 0; i < bnodes.length; i++){
+        var a = bnodes[i];
+        for (j = i+1; j < bnodes.length; j++){
+          var b = bnodes[j], dx = a.x-b.x, dy = a.y-b.y, d2 = dx*dx+dy*dy;
+          if (d2 < D*D){
+            var al = (1-Math.sqrt(d2)/D)*.20;
+            bctx.strokeStyle = 'rgba(180,83,10,'+al.toFixed(3)+')';
+            bctx.beginPath(); bctx.moveTo(a.x+ox, a.y+oy); bctx.lineTo(b.x+ox, b.y+oy); bctx.stroke();
+          }
+        }
+      }
+      for (i = 0; i < bnodes.length; i++){
+        var m = bnodes[i];
+        bctx.fillStyle = 'rgba(38,34,26,.22)';
+        bctx.beginPath(); bctx.arc(m.x+ox, m.y+oy, m.r, 0, 7); bctx.fill();
+      }
+      for (i = 0; i < bpk.length; i++){
+        var p = bpk[i]; p.p += p.s;
+        if (p.p >= 1){ bpk[i] = bpkNew(); continue; }
+        var a2 = bnodes[p.i], b2 = bnodes[p.j];
+        var px = a2.x+(b2.x-a2.x)*p.p, py = a2.y+(b2.y-a2.y)*p.p;
+        bctx.save(); bctx.shadowColor = 'rgba(180,83,10,.8)'; bctx.shadowBlur = 7;
+        bctx.fillStyle = 'rgba(180,83,10,.75)';
+        bctx.beginPath(); bctx.arc(px+ox, py+oy, 3, 0, 7); bctx.fill(); bctx.restore();
+      }
+    }
+    requestAnimationFrame(bframe);
   }
 
   /* демо-агент: терминальное окно, отвечает офлайн по правилам */
